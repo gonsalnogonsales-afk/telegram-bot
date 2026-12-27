@@ -54,7 +54,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
 async def invite(update: Update, context: ContextTypes.DEFAULT_TYPE):
     link = await context.bot.create_chat_invite_link(
         chat_id=GROUP_ID,
-        member_limit=1
+        
     )
     await update.message.reply_text(
         f"Քո հրավերի հղումն է՝\n{link.invite_link}"
