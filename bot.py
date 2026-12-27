@@ -46,8 +46,15 @@ def save_data(data):
 
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    from telegram import InlineKeyboardButton, InlineKeyboardMarkup
+
+    link = await context.bot.create_chat_invite_link(chat_id=GROUP_ID)
+
+    keyboard = [[InlineKeyboardButton("Միանալ խմբին", url=link.invite_link)]]
     await update.message.reply_text(
-        "Բարև։ Օգտագործիր /invite հրավերի հղում ստանալու համար։"
+        "Բարի գալուստ։ Սեղմիր կոճակը՝ խմբին միանալու համար։",
+        reply_markup=InlineKeyboardMarkup(keyboard)
+    )
     )
 
 
