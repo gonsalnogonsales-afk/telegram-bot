@@ -12,7 +12,7 @@ from telegram.ext import (
 )
 
 TOKEN = os.getenv("BOT_TOKEN")
-GROUP_ID = -5394894949
+GROUP_ID = -1005781664415
 DATA_FILE = "data.json"
 
 
