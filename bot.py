@@ -1,6 +1,8 @@
-
 import os
 import json
+import threading
+from http.server import HTTPServer, BaseHTTPRequestHandler
+
 from telegram import Update
 from telegram.ext import (
     Application,
@@ -12,6 +14,22 @@ from telegram.ext import (
 TOKEN = os.getenv("BOT_TOKEN")
 GROUP_ID = -5394894949
 DATA_FILE = "data.json"
+
+
+class HealthHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"Bot is running!")
+
+    def log_message(self, *args):
+        pass
+
+
+def start_server():
+    port = int(os.environ.get("PORT", 10000))
+    server = HTTPServer(("0.0.0.0", port), HealthHandler)
+    server.serve_forever()
 
 
 def load_data():
@@ -58,7 +76,6 @@ async def track_member(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if old in ("left", "kicked") and new in ("member", "restricted"):
         if member.new_chat_member.user.id == context.bot.id:
             return
-
         data = load_data()
         data["joins"] += 1
         save_data(data)
@@ -68,15 +85,15 @@ def main():
     if not TOKEN:
         raise RuntimeError("BOT_TOKEN is missing")
 
-    app = Application.builder().token(TOKEN).build()
+    threading.Thread(target=start_server, daemon=True).start()
 
+    app = Application.builder().token(TOKEN).build()
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("invite", invite))
     app.add_handler(CommandHandler("stats", stats))
     app.add_handler(
         ChatMemberHandler(track_member, ChatMemberHandler.CHAT_MEMBER)
     )
-
     app.run_polling(allowed_updates=Update.ALL_TYPES)
 
 
